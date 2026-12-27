@@ -30,6 +30,8 @@ const server = http.createServer(async (req,res) => {
   } catch {
     if (!res.headersSent) res.writeHead(500,{'Content-Type':'application/json'});
     res.end(JSON.stringify({error:{message:'Внутренняя ошибка сервера.'}}));
+    console.error(error);
+    console.error(error.cause);
   }
 });
 const port = Number(process.env.PORT || 3000);
