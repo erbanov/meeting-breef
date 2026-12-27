@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Краткое резюме встречи и список задач из текстовой расшифровки">
+  <meta name="theme-color" content="#f5f7f8">
+  <title>Meeting Brief — резюме встреч</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Meeting Brief — на главную">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Meeting<span class="brand-accent">Brief</span></span>
+      </a>
+      <button class="text-btn help-btn" id="help" type="button"><span class="help-icon" aria-hidden="true">?</span> Как это работает</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow"><span class="spark" aria-hidden="true">✦</span> AI-ассистент для встреч</div>
+        <h1 id="page-title">Резюме встречи</h1>
+        <p>Превратите текст встречи в понятные итоги и конкретные задачи для команды.</p>
+      </div>
+      <span class="privacy"><span class="lock" aria-hidden="true"></span> Без сохранения истории</span>
+    </section>
+    <div class="work-grid">
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-heading">
+          <div class="section-icon transcript-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>
+            <h2 id="input-title">Текст встречи</h2>
+            <p>Вставьте расшифровку разговора</p>
+          </div>
+        </div>
+        <form id="meeting-form" novalidate>
+          <div class="editor-toolbar">
+            <label for="transcript">Расшифровка</label>
+            <button type="button" class="text-btn" id="insert-example">Вставить пример</button>
+          </div>
+          <textarea id="transcript" name="transcript" rows="12" maxlength="24000" spellcheck="false" aria-describedby="counts input-error" placeholder="Например: команда обсудила запуск первой версии. Аня подготовит макет, Борис проверит форму…"></textarea>
+          <div class="editor-meta">
+            <span id="counts">0 / 24 000 символов</span>
+            <button type="button" class="quiet-btn" id="clear" disabled>Очистить</button>
+          </div>
+          <p class="error-message" id="input-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="primary-btn" id="analyze" type="submit"><span id="button-icon" class="button-spark" aria-hidden="true">✦</span><span id="button-label">Создать резюме</span></button>
+            <span class="shortcut">Ctrl / ⌘ + Enter</span>
+          </div>
+        </form>
+        <div class="hint"><span class="hint-icon" aria-hidden="true">i</span><span>Задачи, ответственные и сроки извлекаются из текста встречи. Для анализа используется языковая модель.</span></div>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="result-title" id="result-panel">
+        <div class="panel-heading result-heading">
+          <div class="section-icon result-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>
+            <h2 id="result-title">Результат</h2>
+            <p>Итоги обсуждения и следующие шаги</p>
+          </div>
+          <span id="result-status" class="status" hidden></span>
+        </div>
+        <div id="result-body" aria-live="polite" aria-busy="false">
+          <div id="empty-state" class="state empty-state">
+            <div class="preview-card" aria-hidden="true">
+              <div class="preview-top"><span class="preview-dot"></span><span class="line short"></span></div>
+              <span class="line long"></span><span class="line medium"></span>
+              <div class="preview-divider"></div>
+              <div class="preview-item"><span class="preview-check">✓</span><span class="line long"></span></div>
+              <div class="preview-item"><span class="preview-check">✓</span><span class="line medium"></span></div>
+            </div>
+            <h3>Здесь появятся итоги встречи</h3>
+            <p>Добавьте расшифровку и запустите обработку. Получите краткое резюме и список задач.</p>
+            <button type="button" class="text-btn example-link" id="show-example">Посмотреть пример результата</button>
+          </div>
+          <div id="loading-state" class="state" hidden>
+            <div class="loader" aria-hidden="true"></div>
+            <h3>Анализируем встречу</h3>
+            <p>Выделяем договорённости, задачи и указанные в тексте сроки.</p>
+            <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <div id="error-state" class="state" hidden>
+            <div class="error-icon" aria-hidden="true">!</div>
+            <h3>Обработка прервалась</h3>
+            <p id="result-error" role="alert"></p>
+            <button type="button" class="secondary-btn" id="retry">Повторить запрос</button>
+          </div>
+          <div id="success-state" class="success-state" hidden>
+            <div id="example-notice" class="example-notice" hidden>Демонстрационный результат для встроенного примера. Нажмите «Создать резюме», чтобы запустить реальный анализ.</div>
+            <section class="summary-block" aria-labelledby="summary-title">
+              <h3 id="summary-title"><span class="small-icon" aria-hidden="true">▤</span> Краткое резюме</h3>
+              <p id="summary"></p>
+            </section>
+            <section class="tasks-block" aria-labelledby="tasks-title">
+              <div class="tasks-heading"><h3 id="tasks-title"><span class="small-icon check-small" aria-hidden="true">✓</span> Список задач</h3><span id="task-count" class="task-count"></span></div>
+              <div id="no-tasks" class="no-tasks" hidden>На встрече не обсуждали задачи.</div>
+              <ol id="task-list" class="task-list"></ol>
+            </section>
+            <div class="result-footer">
+              <button type="button" class="secondary-btn" id="copy"><span class="copy-icon" aria-hidden="true"></span> <span id="copy-label">Копировать</span></button>
+              <button type="button" class="secondary-btn" id="download"><span class="download-icon" aria-hidden="true">↓</span> Скачать .md</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="footer"><span>MeetingBrief</span><span>Проверяйте выводы по исходной расшифровке перед отправкой команде.</span></footer>
+  </main>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-top"><h2 id="help-title">Как это работает</h2><button class="close-btn" id="close-help" aria-label="Закрыть" type="button">×</button></div>
+    <ol class="help-list">
+      <li><b>Добавьте текст.</b> Вставьте расшифровку встречи или используйте подготовленный пример.</li>
+      <li><b>Создайте резюме.</b> Сервер передаст текст языковой модели, которая выделит договорённости и задачи.</li>
+      <li><b>Проверьте результат.</b> Сравните задачи, ответственных и сроки с фрагментами исходной встречи. Скопируйте или скачайте итог.</li>
+    </ol>
+    <p class="dialog-note">Текст отправляется провайдеру языковой модели для анализа. Приложение не хранит историю. Используйте данные, которые разрешено передавать внешнему сервису.</p>
+    <button class="primary-btn" id="understood" type="button">Понятно</button>
+  </dialog>
+</body>
+</html>
